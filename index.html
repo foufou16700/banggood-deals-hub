@@ -210,29 +210,79 @@
       setStatus("أنت تتصفح خارج Pi Browser؛ الروابط التقليدية متاحة وPi SDK غير مفعّل هنا.");
     }
 
-    function setStatus(msg) {
-      statusBox.textContent = "الحالة: " + msg;
-    }
-
-    async function authenticatePi() {
-      if (!window.Pi) {
-        setStatus("افتح التطبيق داخل Pi Browser لتسجيل الدخول بحساب Pi.");
-        return null;
+       
+       function setStatus(msg) {
+        statusBox.textContent = "الحالة: " + msg;
       }
-      const scopes = ["username", "payments"];
-      const auth = await window.Pi.authenticate(scopes, onIncompletePaymentFound);
-      setStatus("تم تسجيل الدخول كـ @" + auth.user.username);
-      return auth;
-    }
 
-    function onIncompletePaymentFound(payment) {
-      setStatus("وُجدت معاملة Pi غير مكتملة (ID: " + payment.identifier + ") — يلزم إكمالها عبر الخادم.");
-    }
-
-    async function requestPiService(memo, amount) {
-      try {
+      async function authenticatePi() {
         if (!window.Pi) {
-          setStatus("مدفوعات Pi متاحة فقط داخل Pi Browser.");
-          return;
+          setStatus("افتح التطبيق داخل Pi Browser");
+          return null;
         }
+        const scopes = ["username", "payments"];
+        const auth = await window.Pi.authenticate(scopes, onIncompletePaymentFound);
+        setStatus("تم تسجيل الدخول كـ @" + auth.user.username);
+        return auth;
+      }
+
+      function onIncompletePaymentFound(payment) {
+        setStatus("وُجدت معاملة Pi غير مكتملة (ID: " + payment.identifier + ")");
+        fetch("https://banggood-pi-hub.amine-ahmed16700.workers.dev/incomplete", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ paymentId: payment.identifier })
+        }).catch(() => {});
+      }
+
+      async function requestPiService(memo, amount, orderId) {
+        try {
+          if (!window.Pi) {
+            setStatus("مدفوعات Pi متاحة فقط داخل Pi Browser");
+            return;
+          }
+          const auth = await authenticatePi();
+          if (!auth) return;
+
+          setStatus("جاري فتح نافذة الدفع...");
+
+          window.Pi.createPayment(
+            {
+              amount: amount,
+              memo: memo,
+              metadata: { orderId: orderId, user: auth.user.username }
+            },
+            {
+              onReadyForServerApproval: (paymentId) => {
+                setStatus("بانتظار موافقة الخادم...");
+                fetch("https://banggood-pi-hub.amine-ahmed16700.workers.dev/approve", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ paymentId: paymentId })
+                }).catch(() => {});
+              },
+              onReadyForServerCompletion: (paymentId, txid) => {
+                setStatus("جاري إكمال المعاملة...");
+                fetch("https://banggood-pi-hub.amine-ahmed16700.workers.dev/complete", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ paymentId: paymentId, txid: txid })
+                }).catch(() => {});
+              },
+              onCancel: (paymentId) => {
+                setStatus("تم إلغاء الدفع (" + paymentId + ")");
+              },
+              onError: (error) => {
+                setStatus("خطأ أثناء الدفع: " + (error?.message || error));
+              }
+            }
+          );
+        } catch (err) {
+          setStatus("تعذر بدء الدفع: " + (err?.message || err));
+        }
+      }
+    </script>
+
+
+      
         
