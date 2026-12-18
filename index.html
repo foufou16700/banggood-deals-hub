@@ -1,467 +1,238 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pi Deals &amp; Digital Services Hub | منصة مستقلة على Pi Mainnet</title>
-  <meta
-    name="description"
-    content="منصة مستقلة لعرض صفقات مختارة ودليل خدمات رقمية على Pi Mainnet بشفافية كاملة وبدون أي انتماء رسمي مع Banggood."
-  />
-
-  <!--
-    إشعار مهم حول قوانين Pi والشفافية:
-    1. المشروع مستقل تماماً ولا يمثل Banggood أو شبكة Pi رسمياً.
-    2. جميع الرسوم أو العمولات أو الخدمات الرقمية موضحة بشفافية قبل أي تعامل.
-    3. عند تفعيل المدفوعات الفعلية عبر Pi SDK في بيئة الإنتاج، اربط التحقق من الدفع بالخادم (Backend Verification) وفق إرشادات مطوري Pi.
-  -->
-
+  <title>Banggood Community Hub | بوابة عروض مستقلة</title>
   <style>
     :root {
-      --bg-dark: #0b0e17;
-      --bg-card: #121826;
-      --bg-card-hover: #172033;
-      --border: rgba(255, 255, 255, 0.09);
-      --text-main: #f3f6fb;
-      --text-muted: #9aa7bd;
-      --pi-purple: #7c3aed;
-      --pi-gold: #f5b727;
-      --pi-gold-soft: rgba(245, 183, 39, 0.14);
-      --accent-teal: #14b8a6;
-      --warn-bg: rgba(245, 183, 39, 0.09);
-      --warn-border: rgba(245, 183, 39, 0.35);
-      --radius: 16px;
-      --shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
+      --bg: #0b1020;
+      --panel: #131b31;
+      --panel-2: #192442;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-2: #38bdf8;
+      --border: rgba(148, 163, 184, 0.2);
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
+    * { box-sizing: border-box; }
     body {
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      background:
-        radial-gradient(circle at 12% 8%, rgba(124, 58, 237, 0.22), transparent 38%),
-        radial-gradient(circle at 88% 15%, rgba(245, 183, 39, 0.14), transparent 36%),
-        var(--bg-dark);
-      color: var(--text-main);
-      line-height: 1.7;
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top right, #1e293b 0%, var(--bg) 55%);
+      color: var(--text);
       min-height: 100vh;
+      line-height: 1.65;
     }
-
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
-
     .container {
-      width: min(1140px, 92%);
+      max-width: 920px;
       margin: 0 auto;
+      padding: 28px 18px 56px;
     }
-
-    /* شريط الشفافية وإخلاء المسؤولية العلوي */
-    .compliance-banner {
-      background: var(--warn-bg);
-      border-bottom: 1px solid var(--warn-border);
-      padding: 10px 0;
-      font-size: 0.88rem;
+    .notice {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
       color: #fde68a;
-    }
-
-    .compliance-banner .inner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      background: var(--pi-gold-soft);
-      color: var(--pi-gold);
-      border: 1px solid rgba(245, 183, 39, 0.3);
-    }
-
-    /* الهيدر */
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      backdrop-filter: blur(14px);
-      background: rgba(11, 14, 23, 0.82);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .nav-wrap {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 14px 0;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-logo {
-      width: 42px;
-      height: 42px;
+      padding: 12px 16px;
       border-radius: 12px;
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 1.15rem;
-      background: linear-gradient(135deg, var(--pi-purple), #4c1d95);
-      color: var(--pi-gold);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-    }
-
-    .brand-title {
-      font-weight: 800;
-      font-size: 1.05rem;
-      display: block;
-    }
-
-    .brand-sub {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      display: block;
-    }
-
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 18px;
       font-size: 0.92rem;
-      color: var(--text-muted);
-    }
-
-    nav a:hover {
-      color: var(--text-main);
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 11px 18px;
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 0.92rem;
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--pi-gold), #e09f12);
-      color: #141106;
-    }
-
-    .btn-primary:hover {
-      filter: brightness(1.05);
-    }
-
-    .btn-secondary {
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text-main);
-      border-color: var(--border);
-    }
-
-    .btn-secondary:hover {
-      background: rgba(255, 255, 255, 0.09);
-    }
-
-    /* القسم الرئيسي Hero */
-    .hero {
-      padding: 54px 0 36px;
-    }
-
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1.35fr 0.9fr;
-      gap: 24px;
-      align-items: stretch;
-    }
-
-    .hero-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 28px;
-      box-shadow: var(--shadow);
-    }
-
-    h1 {
-      font-size: clamp(1.6rem, 3.2vw, 2.45rem);
-      line-height: 1.28;
-      margin: 14px 0;
-      font-weight: 800;
-    }
-
-    h1 span {
-      color: var(--pi-gold);
-    }
-
-    .hero p {
-      color: var(--text-muted);
-      font-size: 1rem;
       margin-bottom: 22px;
     }
-
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .status-panel {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .stat-box {
-      background: rgba(255, 255, 255, 0.03);
+    header {
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px 16px;
+      border-radius: 20px;
+      padding: 26px;
+      margin-bottom: 20px;
     }
-
-    .stat-label {
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent-2);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 4px 12px;
+      border-radius: 999px;
       font-size: 0.82rem;
-      color: var(--text-muted);
+      margin-bottom: 12px;
     }
-
-    .stat-value {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin-top: 2px;
-      color: var(--text-main);
-    }
-
-    /* العناوين والأقسام */
-    section {
-      padding: 36px 0;
-    }
-
-    .section-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .section-head h2 {
-      font-size: 1.45rem;
-      font-weight: 800;
-    }
-
-    .section-head p {
-      color: var(--text-muted);
-      font-size: 0.94rem;
-      max-width: 620px;
-    }
-
-    /* فلاتر البحث والتصنيف */
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-
-    .search-input {
-      flex: 1 1 240px;
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      padding: 10px 14px;
-      border-radius: 12px;
-      font-size: 0.92rem;
-      outline: none;
-    }
-
-    .search-input:focus {
-      border-color: var(--pi-gold);
-    }
-
-    .filter-btn {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      padding: 9px 14px;
-      border-radius: 12px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .filter-btn.active,
-    .filter-btn:hover {
-      color: var(--text-main);
-      border-color: var(--pi-gold);
-      background: var(--pi-gold-soft);
-    }
-
-    /* الشبكة والبطاقات */
-    .grid-3 {
+    h1 { margin: 0 0 10px; font-size: clamp(1.5rem, 3vw, 2.1rem); }
+    .lead { margin: 0; color: var(--muted); }
+    .grid {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
     }
-
     .card {
-      background: var(--bg-card);
+      background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: 16px;
       padding: 20px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 14px;
-      transition: transform 0.18s ease, border-color 0.2s ease, background 0.2s ease;
     }
-
-    .card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(245, 183, 39, 0.35);
-      background: var(--bg-card-hover);
-    }
-
-    .card-top {
+    .card h2 { margin: 0 0 6px; font-size: 1.15rem; }
+    .price-row {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 8px;
-    }
-
-    .tag {
-      font-size: 0.76rem;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(20, 184, 166, 0.14);
-      color: #5eead4;
-      border: 1px solid rgba(20, 184, 166, 0.28);
-    }
-
-    .price {
-      font-weight: 800;
-      color: var(--pi-gold);
-      font-size: 0.98rem;
-    }
-
-    .card h3 {
-      font-size: 1.08rem;
-      font-weight: 700;
-    }
-
-    .card p {
-      color: var(--text-muted);
-      font-size: 0.9rem;
-    }
-
-    .disclosure-note {
-      font-size: 0.8rem;
-      color: #cbd5e1;
-      background: rgba(255, 255, 255, 0.03);
-      border-right: 3px solid var(--pi-gold);
-      padding: 8px 10px;
-      border-radius: 8px;
-    }
-
-    .card-footer {
-      display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-top: 8px;
-      border-top: 1px solid var(--border);
-    }
-
-    /* قسم مصادر الدخل الشفافة وقوانين Pi */
-    .info-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
-    }
-
-    .rules-list {
-      list-style: none;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 14px;
-      margin-top: 14px;
-    }
-
-    .rules-list li {
-      background: rgba(255, 255, 255, 0.025);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
+      background: var(--panel-2);
+      padding: 10px 12px;
+      border-radius: 10px;
       font-size: 0.92rem;
-      color: var(--text-muted);
     }
-
-    .rules-list strong {
-      display: block;
-      color: var(--text-main);
-      margin-bottom: 4px;
-    }
-
-    /* نافذة الطلب / التفاصيل البسيطة */
-    dialog {
-      margin: auto;
-      width: min(500px, 92%);
-      background: var(--bg-card);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 24px;
-      box-shadow: var(--shadow);
-    }
-
-    dialog::backdrop {
-      background: rgba(0, 0, 0, 0.7);
-      backdrop-filter: blur(4px);
-    }
-
-    .dialog-head {
-      display: flex;
-      justify-content: space-between;
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn {
+      appearance: none;
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      font-size: 0.92rem;
+      display: inline-flex;
       align-items: center;
-      margin-bottom: 12px;
+      justify-content: center;
+    }
+    .btn-primary { background: var(--accent); color: #0b1020; }
+    .btn-secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .status-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      font-size: 0.92rem;
+      color: var(--muted);
+    }
+    footer {
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      justify-content: space-between;
+    }
+    footer a { color: var(--accent-2); text-decoration: none; }
+  </style>
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+</head>
+<body>
+  <div class="container">
+    <div class="notice">
+      تنويه شفافية: منصة مجتمعية مستقلة لعرض ومقارنة الروابط والخدمات، وليست متجراً رسمياً لـ Banggood ولا تابعة رسمياً لـ Pi Core Team.
+    </div>
+
+    <header>
+      <span class="badge">بيئة متوافقة مع Pi Browser والويب</span>
+      <h1>Banggood Community Hub</h1>
+      <p class="lead">
+        تصفح العروض عبر القنوات التقليدية، أو جرّب مصادقة Pi والمدفوعات بعد تفعيل الخادم الخلفي للتحقق من المعاملات.
+      </p>
+      <div class="actions" style="margin-top: 16px;">
+        <button id="piAuthBtn" class="btn btn-primary" type="button">تسجيل الدخول عبر Pi</button>
+        <a class="btn btn-secondary" href="https://www.banggood.com" target="_blank" rel="noopener noreferrer">
+          زيارة الموقع الخارجي (Fiat)
+        </a>
+      </div>
+    </header>
+
+    <section class="grid" aria-label="العروض والخدمات">
+      <article class="card">
+        <div>
+          <h2>إلكترونيات مختارة</h2>
+          <p class="lead">إحالة خارجية للأسعار بالعملات التقليدية، مع إمكانية حجز خدمة استشارية بـ Pi.</p>
+        </div>
+        <div class="price-row">
+          <span>مرجع خارجي: USD / EUR</span>
+          <strong>خدمة Pi: 1 Pi</strong>
+        </div>
+        <div class="actions">
+          <a class="btn btn-secondary" href="https://www.banggood.com" target="_blank" rel="noopener noreferrer">عرض السعر</a>
+          <button class="btn btn-primary" type="button" onclick="requestPiService('إلكترونيات مختارة', 1)">
+            دفع خدمة بـ Pi
+          </button>
+        </div>
+      </article>
+
+      <article class="card">
+        <div>
+          <h2>أدوات المنزل والورشة</h2>
+          <p class="lead">مقارنة سريعة للمنتجات دون تخزين بيانات حساسة في المتصفح.</p>
+        </div>
+        <div class="price-row">
+          <span>مرجع خارجي: USD / EUR</span>
+          <strong>خدمة Pi: 2 Pi</strong>
+        </div>
+        <div class="actions">
+          <a class="btn btn-secondary" href="https://www.banggood.com" target="_blank" rel="noopener noreferrer">عرض السعر</a>
+          <button class="btn btn-primary" type="button" onclick="requestPiService('أدوات المنزل والورشة', 2)">
+            دفع خدمة بـ Pi
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <section class="status-box" id="statusBox">
+      الحالة: جاهز. في حال الفتح خارج Pi Browser ستعمل الروابط الخارجية فقط، بينما تتطلب مدفوعات Pi الحقيقية خادماً للتحقق من الطلب.
+    </section>
+
+    <footer>
+      <span>© Banggood Community Hub — واجهة مستقلة</span>
+      <div>
+        <a href="#privacy" onclick="showPolicy('privacy'); return false;">سياسة الخصوصية</a>
+        ·
+        <a href="#terms" onclick="showPolicy('terms'); return false;">شروط الاستخدام</a>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const statusBox = document.getElementById("statusBox");
+    const piAvailable = typeof window.Pi !== "undefined";
+
+    if (piAvailable) {
+      try {
+        // غيّر sandbox إلى false عند جاهزية الإنتاج الكاملة
+        window.Pi.init({ version: "2.0", sandbox: true });
+        setStatus("تم تهيئة Pi SDK بنجاح داخل المتصفح.");
+      } catch (err) {
+        setStatus("تعذر تهيئة Pi SDK: " + (err && err.message ? err.message : "خطأ غير معروف"));
+      }
+    } else {
+      setStatus("أنت تتصفح خارج Pi Browser؛ الروابط التقليدية متاحة وPi SDK غير مفعّل هنا.");
     }
 
-    .close-btn {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      border-radius: 8px;
-      padding: 4
+    function setStatus(msg) {
+      statusBox.textContent = "الحالة: " + msg;
+    }
+
+    async function authenticatePi() {
+      if (!window.Pi) {
+        setStatus("افتح التطبيق داخل Pi Browser لتسجيل الدخول بحساب Pi.");
+        return null;
+      }
+      const scopes = ["username", "payments"];
+      const auth = await window.Pi.authenticate(scopes, onIncompletePaymentFound);
+      setStatus("تم تسجيل الدخول كـ @" + auth.user.username);
+      return auth;
+    }
+
+    function onIncompletePaymentFound(payment) {
+      setStatus("وُجدت معاملة Pi غير مكتملة (ID: " + payment.identifier + ") — يلزم إكمالها عبر الخادم.");
+    }
+
+    async function requestPiService(memo, amount) {
+      try {
+        if (!window.Pi) {
+          setStatus("مدفوعات Pi متاحة فقط داخل Pi Browser.");
+          return;
+        }
+        
