@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Banggood Deals Hub</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#0f172a;color:#f8fafc}
+.wrap{max-width:900px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px}
+h1{margin:0;color:#fbbf24;font-size:22px}
+.badge{display:inline-block;border:1px solid #38bdf8;color:#38bdf8;border-radius:999px;padding:3px 10px;font-size:12px}
+.lead{color:#cbd5e1;line-height:1.6;margin:6px 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+input[type=search]{flex:1;min-width:180px;background:#1e293b;border:1px solid #334155;color:#f8fafc;border-radius:10px;padding:11px 12px;font-size:15px}
+button{border:0;border-radius:10px;padding:11px 16px;font-size:14px;font-weight:bold;cursor:pointer}
+.primary{background:#f59e0b;color:#0f172a}
+.chip{background:#1e293b;color:#cbd5e1;border:1px solid #334155;padding:8px 12px;font-size:13px}
+.chip.on{background:#38bdf8;color:#0f172a;border-color:#38bdf8}
+.user{color:#94a3b8;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.deal{position:relative;background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.deal h3{margin:0;font-size:16px}
+.deal p{margin:0;color:#94a3b8;font-size:13px;line-height:1.5;flex:1}
+.tag{color:#38bdf8;font-size:12px}
+.prices{display:flex;gap:8px;align-items:baseline}
+.price{color:#fbbf24;font-weight:bold;font-size:18px}
+.old{color:#64748b;font-size:13px}
+.go{display:block;text-align:center;background:#334155;color:#f8fafc;text-decoration:none;border-radius:10px;padding:10px;font-size:14px;font-weight:bold}
+.go.off{opacity:.5}
+.fav{position:absolute;left:10px;top:8px;background:none;color:#64748b;font-size:22px;padding:0}
+.fav.on{color:#fbbf24}
+.section{margin-top:26px}
+.section h2{font-size:18px;margin:0 0 10px;color:#fbbf24}
+.lock{background:#1e293b;border:1px dashed #f59e0b;border-radius:14px;padding:16px;line-height:1.6}
+.empty{color:#94a3b8;padding:20px;text-align:center}
+#status{position:sticky;bottom:0;margin-top:20px;background:#0b1220;border:1px solid #334155;border-radius:10px;padding:10px 12px;color:#e2e8f0;font-size:13px;min-height:20px}
+footer{margin:24px 0 8px;color:#64748b;font-size:12px;line-height:1.7;text-align:center}
+footer a{color:#94a3b8}
+.hidden{display:none}
+</style>
+<script src="https://sdk.minepi.com/pi-sdk.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><h1>Banggood Deals Hub</h1></div>
+    <div class="row" style="margin:0">
+      <span class="badge" id="net">Pi</span>
+      <span class="user" id="user"></span>
+      <button type="button" class="primary" id="connectBtn">ربط حساب Pi</button>
+    </div>
+  </header>
+  <p class="lead">مركز مستقل لعروض التسوق المختارة. ابحث، صفّ حسب القسم، واحفظ ما يعجبك في المفضلة.</p>
+
+  <div class="row"><input type="search" id="q" placeholder="ابحث عن عرض..." /></div>
+  <div class="row" id="cats"></div>
+  <div class="grid" id="deals"></div>
+  <div class="empty hidden" id="empty">لا توجد عروض مطابقة.</div>
+
+  <div class="section">
+    <h2>العروض المميزة</h2>
+    <div class="lock" id="locked">
+      عروض إضافية مختارة تظهر بعد فتحها بدفعة صغيرة بـ Pi (<span id="priceTxt">0.01</span> Pi). يتم الدفع مرة واحدة ويرتبط الفتح بحسابك.
+      <div style="margin-top:10px"><button type="button" class="primary" id="unlockBtn">فتح العروض المميزة</button></div>
+    </div>
+    <div class="grid hidden" id="premium"></div>
+  </div>
+
+  <div id="status">افتح الصفحة داخل Pi Browser ثم اضغط ربط حساب Pi.</div>
+
+  <footer>
+    مركز عروض مستقل وغير تابع لأي شركة أو متجر، والعلامات التجارية المذكورة تعود لأصحابها.<br />
+    <a href="/privacy.html">سياسة الخصوصية</a> · <a href="/terms.html">شروط الاستخدام</a>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var deals = [], premiumDeals = [], category = "الكل", query = "";
+  var favs = new Set(), accessToken = null, sdkReady = false, price = 0.01;
+  var FAV_KEY = "bg_favs", TOK_KEY = "bg_premium";
+
+  function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function msg(t) { $("status").textContent = t; }
+  function errText(e) { return e && e.message ? e.message : String(e); }
+
+  function el(tag, props, kids) {
+    var n = document.createElement(tag);
+    for (var k in (props || {})) {
+      if (k === "class") n.className = props[k];
+      else if (k === "text") n.textContent = props[k];
+      else n.setAttribute(k, props[k]);
+    }
+    (kids || []).forEach(function (c) { n.appendChild(c); });
+    return n;
+  }
+  function safeUrl(u) { return typeof u === "string" && /^https:\/\//.test(u) ? u : null; }
+
+  try { JSON.parse(load(FAV_KEY) || "[]").forEach(function (x) { favs.add(x); }); } catch (e) {}
+
+  function card(d) {
+    var url = safeUrl(d.url), on = favs.has(d.id);
+    var fav = el("button", { "class": "fav" + (on ? " on" : ""), type: "button", "aria-label": "مفضلة", text: on ? "★" : "☆" });
+    fav.addEventListener("click", function () {
+      if (favs.has(d.id)) favs.delete(d.id); else favs.add(d.id);
+      save(FAV_KEY, JSON.stringify(Array.from(favs)));
+      render();
+    });
+    var prices = el("div", { "class": "prices" }, [el("span", { "class": "price", text: d.price || "" })]);
+    if (d.old_price) prices.appendChild(el("s", { "class": "old", text: d.old_price }));
+    var go = url
+      ? el("a", { "class": "go", href: url, target: "_blank", rel: "noopener noreferrer", text: "عرض العرض" })
+      : el("span", { "class": "go off", text: "الرابط قريباً" });
+    return el("div", { "class": "deal" }, [fav, el("div", { "class": "tag", text: d.category || "" }), el("h3", { text: d.title || "" }), el("p", { text: d.desc || "" }), prices, go]);
+  }
+
+  function matches(d) {
+    if (category === "★ المفضلة" && !favs.has(d.id)) return false;
+    if (category !== "الكل" && category !== "★ المفضلة" && d.category !== category) return false;
+    var s = query.trim().toLowerCase();
+    return !s || ((d.title || "") + " " + (d.desc || "")).toLowerCase().indexOf(s) !== -1;
+  }
+
+  function render() {
+    var cats = ["الكل", "★ المفضلة"];
+    deals.forEach(function (d) { if (d.category && cats.indexOf(d.category) === -1) cats.push(d.category); });
+    var box = $("cats"); box.textContent = "";
+    cats.forEach(function (c) {
+      var b = el("button", { type: "button", "class": "chip" + (c === category ? " on" : ""), text: c });
+      b.addEventListener("click", function () { category = c; render(); });
+      box.appendChild(b);
+    });
+    var list = deals.filter(matches), g = $("deals"); g.textContent = "";
+    list.forEach(function (d) { g.appendChild(card(d)); });
+    $("empty").classList.toggle("hidden", list.length > 0);
+    var p = $("premium"); p.textContent = "";
+    premiumDeals.forEach(function (d) { p.appendChild(card(d)); });
+  }
+
+  $("q").addEventListener("input", function (e) { query = e.target.value; render(); });
+
+  async function postJson(path, payload) {
+    var res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload || {}) });
+    var text = await res.text(), data = text;
+    try { data = JSON.parse(text); } catch (e) {}
+    if (!res.ok) { var err = new Error("HTTP " + res.status + ": " + text); err.status = res.status; throw err; }
+    return data;
+  }
+
+  async function initPi() {
+    if (sdkReady) return true;
+    if (!window.Pi) { msg("افتح الصفحة داخل Pi Browser لاستخدام Pi."); return false; }
+    try {
+      var cfg = await fetch("/api/config").then(function (r) { return r.json(); });
+      price = cfg.price || price;
+      $("priceTxt").textContent = String(price);
+      window.Pi.init({ version: "2.0", sandbox: cfg.sandbox });
+      $("net").textContent = cfg.sandbox ? "Pi Testnet" : "Pi Mainnet";
+      sdkReady = true;
+      return true;
+    } catch (e) { msg("خطأ في التهيئة: " + errText(e)); return false; }
+  }
+
+  function showPremium(list) {
+    premiumDeals = list || [];
+    $("locked").classList.add("hidden");
+    $("premium").classList.remove("hidden");
+    render();
+  }
+
+  async function checkPremium() {
+    var token = load(TOK_KEY);
+    if (!token || !accessToken) return;
+    try {
+      var r = await postJson("/api/premium", { token: token, accessToken: accessToken });
+      if (r && r.premium) showPremium(r.deals);
+    } catch (e) { if (e.status === 401) save(TOK_KEY, ""); }
+  }
+
+  function onIncomplete(payment) {
+    if (payment && payment.transaction && payment.transaction.txid) {
+      postJson("/api/payments/complete", { paymentId: payment.identifier, txid: payment.transaction.txid })
+        .then(function (r) { if (r && r.token) { save(TOK_KEY, r.token); return checkPremium(); } })
+        .catch(function () {});
+    }
+    msg("تمت معالجة معاملة سابقة غير مكتملة.");
+  }
+
+  async function connect() {
+    if (!(await initPi())) return false;
+    try {
+      var auth = await window.Pi.authenticate(["username", "payments"], onIncomplete);
+      accessToken = auth.accessToken;
+      $("user").textContent = "@" + auth.user.username;
+      msg("تم الربط بنجاح.");
+      await checkPremium();
+      return true;
+    } catch (e) { msg("فشل الربط: " + errText(e)); return false; }
+  }
+
+  async function unlock() {
+    if (!accessToken && !(await connect())) return;
+    try {
+      await window.Pi.createPayment(
+        { amount: price, memo: "Premium deals", metadata: { product: "premium" } },
+        {
+          onReadyForServerApproval: async function (id) {
+            msg("جاري الموافقة على الدفع...");
+            await postJson("/api/payments/approve", { paymentId: id });
+          },
+          onReadyForServerCompletion: async function (id, txid) {
+            msg("جاري إتمام الدفع...");
+            var r = await postJson("/api/payments/complete", { paymentId: id, txid: txid });
+            save(TOK_KEY, r.token);
+            await checkPremium();
+            msg("تم فتح العروض المميزة.");
+          },
+          onCancel: function () { msg("تم إلغاء الدفع."); },
+          onError: function (e) { msg("خطأ في الدفع: " + errText(e)); }
+        }
+      );
+    } catch (e) { msg("فشل بدء الدفع: " + errText(e)); }
+  }
+
+  $("connectBtn").addEventListener("click", connect);
+  $("unlockBtn").addEventListener("click", unlock);
+
+  fetch("/deals.json").then(function (r) { return r.json(); })
+    .then(function (d) { deals = Array.isArray(d) ? d : []; render(); })
+    .catch(function () { msg("تعذر تحميل العروض."); });
+  render();
+  initPi();
+})();
+</script>
+</body>
+</html>
