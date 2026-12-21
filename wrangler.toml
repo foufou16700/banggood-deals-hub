@@ -1,4 +1,4 @@
-name = "banggood-deals-hub-testnet"
+name = "banggood-test"
 main = "worker.js"
 compatibility_date = "2024-01-01"
 
