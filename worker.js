@@ -1,16 +1,22 @@
-const MAINNET_VALIDATION_KEY = "3ba6e8d4396ccf1f059cd7cccf79daf1d6aefd6f95946c847494ee5e0b990d6bf42dfac23442e4ccb8db5cfd385f69d1e9b8a0d69d877257fbccfb5db1339c0";
+const VALIDATION_KEY_FALLBACK = "";
 
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const appEnv = (env.APP_ENV || "testnet").toLowerCase();
+    const isTestnet = appEnv === "testnet";
 
     if (request.method === "GET" && url.pathname === "/validation-key.txt") {
-      const key = (env.VALIDATION_KEY || MAINNET_VALIDATION_KEY || "").trim();
+      const key = (
+        env.VALIDATION_KEY || (isTestnet ? "" : VALIDATION_KEY_FALLBACK) || ""
+      ).trim();
+
       return new Response(key, {
         status: 200,
         headers: {
           "Content-Type": "text/plain; charset=utf-8",
           "Cache-Control": "no-store",
+          "X-App-Env": appEnv,
         },
       });
     }
@@ -26,7 +32,7 @@ export default {
       } catch {
         return new Response(JSON.stringify({ error: "Invalid JSON" }), {
           status: 400,
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "X-App-Env": appEnv },
         });
       }
 
@@ -34,7 +40,7 @@ export default {
       if (!paymentId) {
         return new Response(JSON.stringify({ error: "Missing paymentId" }), {
           status: 400,
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "X-App-Env": appEnv },
         });
       }
 
@@ -51,7 +57,7 @@ export default {
 
       return new Response(await res.text(), {
         status: res.status,
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-App-Env": appEnv },
       });
     }
 
@@ -62,7 +68,7 @@ export default {
       } catch {
         return new Response(JSON.stringify({ error: "Invalid JSON" }), {
           status: 400,
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", "X-App-Env": appEnv },
         });
       }
 
@@ -72,7 +78,7 @@ export default {
           JSON.stringify({ error: "Missing paymentId or txid" }),
           {
             status: 400,
-            headers: { "Content-Type": "application/json" },
+            headers: { "Content-Type": "application/json", "X-App-Env": appEnv },
           }
         );
       }
@@ -91,10 +97,18 @@ export default {
 
       return new Response(await res.text(), {
         status: res.status,
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "X-App-Env": appEnv },
       });
     }
 
-    return env.ASSETS.fetch(request);
+    const assetRes = await env.ASSETS.fetch(request);
+    const headers = new Headers(assetRes.headers);
+    headers.set("X-App-Env", appEnv);
+
+    return new Response(assetRes.body, {
+      status: assetRes.status,
+      statusText: assetRes.statusText,
+      headers,
+    });
   },
 };
