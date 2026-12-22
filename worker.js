@@ -1,38 +1,24 @@
+const MAINNET_VALIDATION_KEY = "3ba6e8d4396ccf1f059cd7cccf79daf1d6aefd6f95946c847494ee5e0b990d6bf42dfac23442e4ccb8db5cfd385f69d1e9b8a0d69d877257fbccfb5db1339c0";
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
-    // 1. إرجاع ملف التحقق validation-key.txt كنص خام
     if (request.method === "GET" && url.pathname === "/validation-key.txt") {
-      if (env.ASSETS) {
-        const assetRes = await env.ASSETS.fetch(request);
-        if (assetRes.status === 200) {
-          const text = await assetRes.text();
-          return new Response(text.trim(), {
-            status: 200,
-            headers: { "Content-Type": "text/plain; charset=utf-8" },
-          });
-        }
-      }
-      const key = (env.VALIDATION_KEY || "").trim();
-      if (key) {
-        return new Response(key, {
-          status: 200,
-          headers: { "Content-Type": "text/plain; charset=utf-8" },
-        });
-      }
-      return new Response("validation-key.txt not found", {
-        status: 404,
-        headers: { "Content-Type": "text/plain; charset=utf-8" },
+      const key = (env.VALIDATION_KEY || MAINNET_VALIDATION_KEY || "").trim();
+      return new Response(key, {
+        status: 200,
+        headers: {
+          "Content-Type": "text/plain; charset=utf-8",
+          "Cache-Control": "no-store",
+        },
       });
     }
 
-    // 2. التعامل مع طلبات OPTIONS (CORS)
     if (request.method === "OPTIONS") {
       return new Response(null, { status: 204 });
     }
 
-    // 3. الموافقة على الدفع (Approve)
     if (request.method === "POST" && url.pathname === "/api/approve") {
       let body;
       try {
@@ -69,7 +55,6 @@ export default {
       });
     }
 
-    // 4. إكمال الدفع (Complete)
     if (request.method === "POST" && url.pathname === "/api/complete") {
       let body;
       try {
@@ -110,7 +95,6 @@ export default {
       });
     }
 
-    // 5. تمرير باقي الطلبات إلى الملفات الثابتة (index.html وغيره)
     return env.ASSETS.fetch(request);
   },
 };
